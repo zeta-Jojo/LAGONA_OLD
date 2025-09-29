@@ -1,0 +1,428 @@
+<script>
+    let merchant_id = "";
+    let base64String = "";
+    $(document).ready(function () {
+        LoadTable();
+        LoadRider();
+
+        function LoadTable() {
+            $("#dataTablePrioRider").DataTable({
+                destroy: true,
+                processing: true,
+                serverSide: true,
+                paging: false,
+                searching: false,
+                info: false,
+                scrollY: 600,
+                scrollCollapse: true,
+                serverMethod: "GET",
+                ajax: {
+                    url: "/HubMerchPrioRider/loadPrio",
+                    dataSrc: (json) => {
+                        var finalData = [];
+                        var data = json.data;
+
+                        $.each(data, (key, item) => {
+                                        var action = `
+                                <button id="editBtn" class="lagona_class-btn btn" name="editBtn" data-bs-toggle="modal" data-bs-target="#editLoadStationModal">
+                                <i class="fas fa-fw fa-pen"></i>
+                                </button>
+                            `;
+
+                            finalData.push({
+                                merchant_id: item.merchant_id,
+                                merchant_code: item.merchant_code,
+                                business_name: item.business_name,
+                                rider_code: item.rider_code,
+                                full_name: item.full_name,
+                                action: action,
+                            });
+                        });
+
+                        return finalData;
+                    },
+                },
+                columns: [
+                    { data: "merchant_id" },
+                    { data: "merchant_code" },
+                    { data: "business_name" },
+                    { data: "rider_code" },
+                    { data: "full_name" },
+                    { data: "action" },
+                ],
+                createdRow: function (row, data, dataIndex) {
+                    $("td", row).each(function () {
+                        this.style.textAlign = "center";
+                        this.style.verticalAlign = "middle";
+                        this.style.fontSize = "14px";
+                    });
+                },
+                initComplete: function () {
+                    $("#dataTablePrioRider thead th").css({
+                        "font-size": "14px",
+                        "font-weight": "bold",
+                        "text-align": "center",
+                    });
+                },
+            });
+        }
+
+        $("#dataTablePrioRider tbody").on("click", "tr", function () {
+            var dataRow = [];
+            $(this)
+                .closest("tr")
+                .find("td")
+                .each(function () {
+                    dataRow.push($(this).text());
+                });
+            merchant_id = dataRow[0];
+        });
+
+        $(document).on("click", "#editBtn", function () {
+            $.ajax({
+                type: "POST",
+                url: "/HubMerchPrioRider/getRider",
+                data: {
+                    merchant_id: merchant_id,
+                },
+                success: function (result) {
+                    if (result.msg === "success") {
+                        const existingData = result.data;
+
+                        if (existingData.length > 0) {
+                            const item = existingData[0];
+                            if (item.rider_selfie) {
+                                $("#userImagePreview").attr(
+                                    "src",
+                                    "data:image/jpg;base64," + item.rider_selfie
+                                );
+                            } else {
+                                $("#userImagePreview").attr("src", "/img/userimage.jpg");
+                            }
+
+                            $("#startingBudgetDisplay").text(item.business_name || "N/A");
+                            $("#selectpriorider").val(item.prio_rider);
+                            $("#priorider").text((item.full_name) + '-' + (item.rider_code));
+                        }
+                    } else {
+                        toastr.error("Error fetching rider data", "Error");
+                    }
+                },
+                error: function (err) {
+                    toastr.error("An error occurred while fetching rider data", "Error");
+                },
+            });
+        });
+
+        function LoadRider() {
+            $.ajax({
+                type: "GET",
+                url: "/HubMerchPrioRider/selectRider",
+                success: function (result) {
+                    var data = result.data;                    
+
+                    $.each(data, function (key, item) {
+                        var options = new Option(item.rider_id, item.rider_id);
+                        $(options).html((item.full_name) + ' - ' + (item.rider_code));
+                        $("#selectpriorider").append(options);
+                    });
+                },
+                error: function (result) {
+                    alert("error: " + result.data);
+                },
+            });
+        }
+
+
+        $(document).on("click", "#saveRiderBtn", function () {
+            let riderId = $("#selectpriorider").val();
+            let merchantId = merchant_id;
+
+            let errors = [];
+
+            if (!riderId) errors.push("First Name is required");
+            if (!merchantId) errors.push("Last Name is required");
+
+
+            if (errors.length > 0) {
+                toastr.error(errors.join("<br>"), "Required");
+                return;
+            }
+
+            $.ajax({
+                type: "PUT",
+                url: "/HubMerchPrioRider/edit",
+                data: {
+                    rider_id: riderId,
+                    merchant_id: merchantId,
+                },
+                success: function (result) {
+                    if (result.msg == "success") {
+                        toastr.success("Saved Successfully", "Success");
+                        setTimeout(function () {
+                            window.location.reload();
+                        }, 500);
+                    } else {
+                        toastr.warning("Data already exists!", "Warning");
+                    }
+                },
+                error: function (err) {
+                    toastr.warning("Data already exists!", "Warning");
+                },
+            });
+        });
+
+        function searchTable() {
+            var input, filter, found, table, tr, td, i, j;
+            input = document.getElementById("myInput");
+            filter = input.value.toUpperCase();
+            table = document.getElementById("dataTableStudents");
+            tr = table.getElementsByTagName("tr");
+            for (i = 0; i < tr.length; i++) {
+                td = tr[i].getElementsByTagName("td");
+                for (j = 0; j < td.length; j++) {
+                    if (td[j].innerHTML.toUpperCase().indexOf(filter) > -1) {
+                        found = true;
+                    }
+                }
+                if (found) {
+                    tr[i].style.display = "";
+                    found = false;
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+
+        $(".toggle-password").on("click", function () {
+            const passwordField = $("#addpassword");
+            const eyeIcon = $("#eyeIcon");
+            const fieldType =
+                passwordField.attr("type") === "password" ? "text" : "password";
+            passwordField.attr("type", fieldType);
+            if (fieldType === "password") {
+                eyeIcon.removeClass("bx-show").addClass("bx-hide");
+            } else {
+                eyeIcon.removeClass("bx-hide").addClass("bx-show");
+            }
+        });
+
+        $(".toggle-password").on("click", function () {
+            const passwordField = $("#editPassword");
+            const eyeIcon = $("#eyeIconEdit");
+            const fieldType =
+                passwordField.attr("type") === "password" ? "text" : "password";
+            passwordField.attr("type", fieldType);
+            if (fieldType === "password") {
+                eyeIcon.removeClass("bx-show").addClass("bx-hide");
+            } else {
+                eyeIcon.removeClass("bx-hide").addClass("bx-show");
+            }
+        });
+
+        $(document).on("change", "#edituserimage", function (e) {
+            const input = document.getElementById("edituserimage");
+            const file = input.files[0];
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onloadend = function () {
+                const preview = document.getElementById("userImagePreview");
+                preview.src = reader.result;
+            };
+            riderSelfie();
+        });
+
+        function riderSelfie() {
+            const input = document.getElementById("edituserimage");
+            const file = input.files[0];
+
+            var reader = new FileReader();
+
+            reader.onload = function (e) {
+                const img = new Image();
+                img.src = e.target.result;
+
+                img.onload = function () {
+                    const canvas = document.createElement("canvas");
+                    const ctx = canvas.getContext("2d");
+                    const targetWidth = 250;
+                    const targetHeight = 250;
+                    canvas.width = targetWidth;
+                    canvas.height = targetHeight;
+                    ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+                    base64String = canvas
+                        .toDataURL()
+                        .replace("data:image/png;base64,", "");
+
+                    base64String = base64String;
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+
+        $(document).on("change", "#uploadcr", function (e) {
+            const input = document.getElementById("uploadcr");
+            const file = input.files[0];
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onloadend = function () {
+                const preview = document.getElementById("crPreview");
+                preview.src = reader.result;
+            };
+            certificateRegistration();
+        });
+
+        function certificateRegistration() {
+            const input = document.getElementById("uploadcr");
+            const file = input.files[0];
+
+            var reader = new FileReader();
+
+            reader.onload = function (e) {
+                const img = new Image();
+                img.src = e.target.result;
+
+                img.onload = function () {
+                    const canvas = document.createElement("canvas");
+                    const ctx = canvas.getContext("2d");
+                    const targetWidth = 250;
+                    const targetHeight = 250;
+                    canvas.width = targetWidth;
+                    canvas.height = targetHeight;
+                    ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+                    base64String = canvas
+                        .toDataURL()
+                        .replace("data:image/png;base64,", "");
+
+                    CRbase64String = base64String;
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+
+        $(document).on("change", "#uploadlicense", function (e) {
+            const input = document.getElementById("uploadlicense");
+            const file = input.files[0];
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onloadend = function () {
+                const preview = document.getElementById("licensePreview");
+                preview.src = reader.result;
+            };
+            driverLicense();
+        });
+
+        function driverLicense() {
+            const input = document.getElementById("uploadlicense");
+            const file = input.files[0];
+
+            var reader = new FileReader();
+
+            reader.onload = function (e) {
+                const img = new Image();
+                img.src = e.target.result;
+
+                img.onload = function () {
+                    const canvas = document.createElement("canvas");
+                    const ctx = canvas.getContext("2d");
+                    const targetWidth = 250;
+                    const targetHeight = 250;
+                    canvas.width = targetWidth;
+                    canvas.height = targetHeight;
+                    ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+                    base64String = canvas
+                        .toDataURL()
+                        .replace("data:image/png;base64,", "");
+
+                    DLbase64String = base64String;
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+
+        $(document).on("change", "#uploador", function (e) {
+            const input = document.getElementById("uploador");
+            const file = input.files[0];
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onloadend = function () {
+                const preview = document.getElementById("orPreview");
+                preview.src = reader.result;
+            };
+            originalRecipet();
+        });
+
+        function originalRecipet() {
+            const input = document.getElementById("uploador");
+            const file = input.files[0];
+
+            var reader = new FileReader();
+
+            reader.onload = function (e) {
+                const img = new Image();
+                img.src = e.target.result;
+
+                img.onload = function () {
+                    const canvas = document.createElement("canvas");
+                    const ctx = canvas.getContext("2d");
+                    const targetWidth = 250;
+                    const targetHeight = 250;
+                    canvas.width = targetWidth;
+                    canvas.height = targetHeight;
+                    ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+                    base64String = canvas
+                        .toDataURL()
+                        .replace("data:image/png;base64,", "");
+
+                    ORbase64String = base64String;
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+
+        $(document).on("change", "#uplaodVehicle", function (e) {
+            const input = document.getElementById("uplaodVehicle");
+            const file = input.files[0];
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onloadend = function () {
+                const preview = document.getElementById("vehiclePreview");
+                preview.src = reader.result;
+            };
+            vehicleImage();
+        });
+
+        function vehicleImage() {
+            const input = document.getElementById("uplaodVehicle");
+            const file = input.files[0];
+
+            var reader = new FileReader();
+
+            reader.onload = function (e) {
+                const img = new Image();
+                img.src = e.target.result;
+
+                img.onload = function () {
+                    const canvas = document.createElement("canvas");
+                    const ctx = canvas.getContext("2d");
+                    const targetWidth = 250;
+                    const targetHeight = 250;
+                    canvas.width = targetWidth;
+                    canvas.height = targetHeight;
+                    ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+                    base64String = canvas
+                        .toDataURL()
+                        .replace("data:image/png;base64,", "");
+
+                    VCbase64String = base64String;
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+</script>

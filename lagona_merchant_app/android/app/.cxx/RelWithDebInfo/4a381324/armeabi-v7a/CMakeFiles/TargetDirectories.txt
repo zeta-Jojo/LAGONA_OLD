@@ -1,0 +1,2 @@
+C:/Projects/Lagona_Express/merchant_app/android/app/.cxx/RelWithDebInfo/4a381324/armeabi-v7a/CMakeFiles/edit_cache.dir
+C:/Projects/Lagona_Express/merchant_app/android/app/.cxx/RelWithDebInfo/4a381324/armeabi-v7a/CMakeFiles/rebuild_cache.dir

@@ -1,0 +1,71 @@
+'use strict';
+
+module.exports = {
+  up: async (queryInterface, Sequelize) => {
+    await queryInterface.sequelize.query(`INSERT INTO \`menu_category\` VALUES 
+      (7,7,'Rodillas yema cake small','','2025-02-09 03:58:48'),
+      (8,7,'Rodillas yema cake big','','2025-02-09 03:58:48'),
+      (9,7,'Rodillas cheese cake big','','2025-02-09 03:58:48'),
+      (10,7,'Rodillas cheese cake pack','','2025-02-09 03:58:48'),
+      (11,5,'Drinks','','2025-02-09 03:58:48'),
+      (12,5,'Foods','','2025-02-09 03:58:48'),
+      (13,9,'Oil Filters','','2025-02-09 03:58:48'),
+      (14,10,'Roasted Chicken','','2025-02-09 03:58:48'),
+      (15,10,'Fried Chicken','','2025-02-09 03:58:48'),
+      (16,10,'Drinks','','2025-02-09 03:58:48'),
+      (17,10,'Sandwich','','2025-02-09 03:58:48'),
+      (18,12,'Puto chesse','Plate 10 pcs 100\nBilao serving\n20 pcs 200\n30 pcs 300\n40 pcs 400\n50 pcs 500','2025-02-09 03:58:48'),
+      (19,12,'Puto pao pork asado','10 pcs 120\n20 pcs 240\n30 pcs 360\n40 pcs 480\n50 pcs 600','2025-02-09 03:58:48'),
+      (20,15,'Beef','','2025-02-09 03:58:48'),(21,15,'Pork','','2025-02-09 03:58:48'),
+      (22,14,'Gradpic','','2025-02-09 03:58:48'),
+      (23,14,'Documents','','2025-02-09 03:58:48'),
+      (24,16,'Silogmeals','rice meal','2025-02-09 03:58:48'),
+      (25,12,'Kakanin Special','home made tradisional kakanin special\n','2025-02-09 03:58:48'),
+      (26,14,'Others','','2025-02-09 03:58:48'),
+      (27,14,'Value Meals','','2025-02-09 03:58:48'),
+      (28,14,'Beverages','Cold','2025-02-09 03:58:48'),
+      (29,30,'Laing','a Filipino dish of shredded or whole taro leaves with meat or seafood cooked in thick coconut milk spiced with labuyo chili, lemongrass, garlic, shallots, ginger, and shrimp paste','2025-02-09 03:58:48'),
+      (30,30,'chicken kebab','Middle Eastern or Central Asian origin that typically combines small pieces of meat such as lamb or beef with vegetables on a skewer and is then grilled.','2025-02-09 03:58:48'),
+      (31,1,'Beverages','Sample','2025-02-09 03:58:48'),
+      (32,1,'Sandwich','test','2025-02-09 03:58:48'),
+      (33,1,'Pasta','Sample','2025-02-09 03:58:48'),
+      (34,30,'Chicken Tenders','Juicy inside Crispy in outside chicken tenders with ranch sauce and fries','2025-02-09 03:58:48'),
+      (35,30,'cheesecake','no bake cheescake','2025-02-09 03:58:48'),
+      (36,30,'chili oil in a jar','spicy chili garlic','2025-02-09 03:58:48'),
+      (37,17,'Burger','','2025-02-09 03:58:48'),
+      (38,32,'Ramen','A tori paitan Ramen broth with 5 different Ramen bases\nTantanmen, Miso Ramen, Creamy Miso Ramen, Devil Level Ramen, and Somen','2025-02-09 03:58:48'),
+      (39,32,'Raramen Rice Meals','Composed of 4 differen meals and partnered with Rice, Cabbage salad or both. ','2025-02-09 03:58:48'),
+      (40,32,'Side dish','Composed of Raramen special Gyoza, Nama Tofu and Agedashi tofu. ','2025-02-09 03:58:48'),
+      (41,33,'Burger','','2025-02-09 03:58:48'),(42,34,'Ice Scramble','','2025-02-09 03:58:48'),
+      (43,35,'Scallops and Talabahan','','2025-02-09 03:58:48'),
+      (44,33,'Fries','','2025-02-09 03:58:48'),
+      (45,36,'Phadthai ','','2025-02-09 03:58:48'),
+      (46,37,'Phadthai ','Rice noodles, scrambled egg , chicken breast,bean sprouts,chili flakes, peanut and lemon ','2025-02-09 03:58:48'),(47,36,'Phadthai  sta rosa','','2025-02-09 03:58:48'),(48,23,'Pizza burger ','','2025-02-09 03:58:48'),(49,23,'Pizza','','2025-02-09 03:58:48'),
+      (50,23,'Pizzadilla ','','2025-02-09 03:58:48'),(51,23,'Quesadilla ','','2025-02-09 03:58:48'),(52,23,'BURGER BUY 1 TAKE 1','','2025-02-09 03:58:48'),(53,14,'Rice Meals','','2025-02-09 03:58:48'),(54,14,'Beverages','','2025-02-09 03:58:48'),(55,14,'Sandwiches','','2025-02-09 03:58:48'),(56,14,'Coffee','','2025-02-09 03:58:48'),(57,14,'Beverages','','2025-02-09 03:58:48'),(58,14,'Sandwiches','','2025-02-09 03:58:48'),(59,14,'Rice Meals','','2025-02-09 03:58:48'),(60,23,'Classic milk tea (22oz)','','2025-02-09 03:58:48'),(61,23,'Special milktea (22oz)','','2025-02-09 03:58:48'),(62,23,'Nutella (22oz)','','2025-02-09 03:58:48'),(63,43,'Rice Meals','','2025-02-09 03:58:48'),(64,43,'Ala Carte','','2025-02-09 03:58:48'),(65,43,'Specialties','','2025-02-09 03:58:48'),(66,43,'Party Trays (Good for sharing of 6)','','2025-02-09 03:58:48'),(67,43,'Party Trays (Good for sharing of 10)','','2025-02-09 03:58:48'),(68,43,'All Day Breakfast','','2025-02-09 03:58:48'),(69,40,'Diswashing liquid antibacterial ','','2025-02-09 03:58:48'),(70,43,'Add-ons','','2025-02-09 03:58:48'),(71,16,'Street foods','All foods that seen on the street','2025-02-09 03:58:48'),(72,16,'Inihaw','Pork BBQ\nHotdog\nTenga ng baboy\nIsaw ng manok','2025-02-09 03:58:48'),(73,47,'NOODLES','','2025-02-09 03:58:48'),(74,47,'RICE','','2025-02-09 03:58:48'),(75,47,'VIAND','','2025-02-09 03:58:48'),(76,47,'SALAD','','2025-02-09 03:58:48'),(77,47,'THAI SPRING ROLLS','','2025-02-09 03:58:48'),(78,47,'DRINKS AND DESSERT','','2025-02-09 03:58:48'),(79,34,'Ice Scramble Float Series','','2025-02-09 03:58:48'),(80,34,'Soda Float','','2025-02-09 03:58:48'),(81,34,'Ice Cream','','2025-02-09 03:58:48'),(82,38,'Fried Noodles','Authentic stir fried Hong Hong Style Noodles with different toppings and sauces','2025-02-09 03:58:48'),
+      (84,19,'Appetizer','','2025-02-09 03:58:48'),
+      (85,19,'Appetizer','','2025-02-09 03:58:48'),
+      (86,25,'PARES','','2025-02-09 03:58:48'),
+      (87,25,'MAMI','','2025-02-09 03:58:48'),
+      (88,25,'SHAWARMA RICE','','2025-02-09 03:58:48'),
+      (89,25,'SISIG','','2025-02-09 03:58:48'),
+      (90,25,'SILOG','','2025-02-09 03:58:48'),
+      (91,25,'CHEESY SILOG','','2025-02-09 03:58:48'),
+      (92,25,'GRILLED','','2025-02-09 03:58:48'),
+      (93,25,'SIZZLERS','','2025-02-09 03:58:48'),
+      (94,25,'GRAHAM CAKE','','2025-02-09 03:58:48'),
+      (95,25,'ALA CARTE','','2025-02-09 03:58:48'),
+      (96,25,'PIZZA','','2025-02-09 03:58:48'),
+      (97,25,'WINGS','','2025-02-09 03:58:48'),
+      (98,25,'FRIES','','2025-02-09 03:58:48'),
+      (99,25,'MILKTEA','','2025-02-09 03:58:48'),
+      (100,25,'LEMONADE','','2025-02-09 03:58:48'),(101,25,'EXTRAS','','2025-02-09 03:58:48'),
+      (103,55,'ICED COFFEE','Iced coffee is a refreshing, chilled coffee drink served with or without sweeteners. Add some flavors. Perfect for a cool caffeine boost any time of the day!','2025-02-09 03:58:48'),(104,55,'MILK BASED','Rich, creamy flavored milk with a smooth texture, perfect for drinking alone or adding to your favorite beverages.\n\n','2025-02-09 03:58:48'),(105,55,'YOGURT','A yogurt drink is a smooth, creamy beverage made from fermented milk, often blended with fruit, sweeteners, or flavors.','2025-02-09 03:58:48'),(106,11,'Hot espresso','Americano','2025-02-09 03:58:48'),(107,55,'FRUIT TEA','Refreshing fruit-infused tea with a vibrant flavor and aroma.','2025-02-09 03:58:48'),(108,55,'FRUIT SODA','Refreshing, fizzy soda with a burst of fruity flavor.','2025-02-09 03:58:48'),(109,55,'FRAPPE','Creamy, blended  coffee drink together with ice, milk, and sweet flavors.\nAlso available  without coffee blend','2025-02-09 03:58:48'),(110,55,'MILKTEA','Smooth and creamy tea blended with milk for a rich, refreshing taste.','2025-02-09 03:58:48'),(111,56,'Classic Pancit','','2025-02-09 03:58:48'),(112,56,'Regional Pancit','','2025-02-09 03:58:48'),(113,56,'Malabon Specials','','2025-02-09 03:58:48'),(114,57,'Appetizers','','2025-02-09 03:58:48'),(115,57,'Bánh Mì Vietnamese Sandwiches','','2025-02-09 03:58:48'),(116,57,'Salad','','2025-02-09 03:58:48'),(117,57,'Vegetarian','','2025-02-09 03:58:48'),(118,57,'Rice Toppings','','2025-02-09 03:58:48'),(119,57,'Salad Noodles','','2025-02-09 03:58:48'),(120,57,'Rice Items','','2025-02-09 03:58:48'),(121,57,'Specialties','','2025-02-09 03:58:48'),(122,57,'Platter Menu','','2025-02-09 03:58:48'),(123,57,'Short Orders','','2025-02-09 03:58:48'),(124,57,'Additional Menu Items','','2025-02-09 03:58:48'),(125,57,'Extras','','2025-02-09 03:58:48'),(126,57,'Desserts','','2025-02-09 03:58:48'),(127,59,'Inihaw','','2025-02-09 03:58:48'),(128,59,'Sisig single','With plain rice 90.00','2025-02-09 03:58:48'),(129,59,'Porksteak','With plain rice','2025-02-09 03:58:48'),(130,59,'Beef Tapa','With plain rice','2025-02-09 03:58:48'),(131,59,'Tj hotdog','With plain rice','2025-02-09 03:58:48'),(132,55,'SWEETS','','2025-02-09 03:58:48'),(133,61,'Pizza','Pepperoni with Ham pizza with mozzarella cheese ','2025-02-09 03:58:48'),(134,62,'Pasta','','2025-02-09 03:58:48'),(135,59,'Sisig platter','Good for 2 -3person','2025-02-09 03:58:48'),(136,59,'INIHAW','With plain rice','2025-02-09 03:58:48'),(137,59,'LUTOTNG ULAM','With plain rice','2025-02-09 03:58:48'),(138,59,'SILOG MEALS','Served dwuth plain rice and egg','2025-02-09 03:58:48'),(139,64,'APPETIZERS','','2025-02-09 03:58:48'),(140,64,'PASTA','','2025-02-09 03:58:48'),(141,64,'RICE MEAL','','2025-02-09 03:58:48'),(142,64,'COMBO MEALS','','2025-02-09 03:58:48'),(143,64,'DESERT','','2025-02-09 03:58:48'),(144,64,'SOUP','','2025-02-09 03:58:48'),(145,60,'Red lantern','Japanese cruisen ','2025-02-09 03:58:48'),(146,60,'Ramen','Ichiraku(naruto ramen)\nTantanmen \nShoyu\nSpicy miso\nTori paitan\n','2025-02-09 03:58:48'),(147,60,'Donburi','Katsudon\nGyudon\nOyakodon\nMapo tofu don','2025-02-09 03:58:48'),(148,60,'Ala carte','Pork tonkatsu\nChicken teriyaki \nChicken karage\nGyoza\nOmurice','2025-02-09 03:58:48'),(149,1,'Chicken Meal','Chickens','2025-02-09 09:09:00'),
+      (150,12,'Silog','Rice Meal','2025-02-11 04:07:00'),(151,17,'Rice Meal','Rice Meal','2025-02-11 04:35:00'),(152,12,'PITCHI-PITCHI','PITCHI-PITCHI','2025-02-11 06:09:00'),(153,12,'Ube puto pao','Ube puto pao','2025-02-11 06:15:00'),(154,12,'Sapin-sapin','Sapin-sapin','2025-02-11 06:17:00'),(155,12,'tikoy','tikoy','2025-02-11 06:18:00'),(156,16,'tofu dinakdakan','tofu dinakdakan','2025-02-11 06:25:00'),(157,1,'Rice Meal','Test','2025-04-01 15:42:00'),(158,1,'Donout','trst','2025-04-03 16:52:00');`);
+  },
+
+  down: async (queryInterface, Sequelize) => {
+    await queryInterface.sequelize.query(`
+      DELETE FROM \`menu_category\`;
+    `);
+  }
+};

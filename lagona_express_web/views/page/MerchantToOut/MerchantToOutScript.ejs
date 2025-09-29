@@ -1,0 +1,276 @@
+<script>
+  let base64String = "";
+  let order_id = "";
+  $(document).ready(function () {
+    LoadTable();
+
+    function LoadTable() {
+      $("#dataTableOrders").DataTable({
+        destroy: true,
+        processing: true,
+        serverSide: true,
+        paging: false,
+        searching: false,
+        info: false,
+        scrollY: 600,
+        scrollCollapse: true,
+        serverMethod: "GET",
+        ajax: {
+          url: "/MerchantToOut/loadToOut",
+          dataSrc: (json) => {
+            var finalData = [];
+            var data = json.data;
+
+            console.log(data);
+
+            $.each(data, (key, item) => {
+              var action = `
+                      <button id="viewBtn" class="lagona_class-btn btn" name="viewBtn">
+                      <i class="fas fa-fw fa-eye"></i>
+                  `;
+
+              finalData.push({
+                order_id: item.order_id,
+                order_code: item.order_code,
+                fullname: item.fullname,
+                order_type: item.order_type,
+                order_status: item.order_status,
+                order_total: item.order_total,
+                action: action,
+              });
+            });
+
+            return finalData;
+          },
+        },
+        columns: [
+          { data: "order_id" },
+          { data: "order_code" },
+          { data: "fullname" },
+          { data: "order_type" },
+          { data: "order_status" },
+          {
+            data: "order_total",
+            render: function (data, type, row) {
+              return (
+                "₱" +
+                parseFloat(data).toLocaleString("en-US", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })
+              );
+            },
+          },
+          { data: "action" },
+        ],
+        createdRow: function (row, data, dataIndex) {
+          $("td", row).each(function () {
+            this.style.textAlign = "center";
+            this.style.verticalAlign = "middle";
+            this.style.fontSize = "14px";
+          });
+        },
+        initComplete: function () {
+          $("#dataTableStrandsType thead th").css({
+            "font-size": "14px",
+            "font-weight": "bold",
+            "text-align": "center",
+          });
+        },
+      });
+    }
+
+    $("#dataTableOrders tbody").on("click", "tr", function () {
+      var dataRow = [];
+      $(this)
+        .closest("tr")
+        .find("td")
+        .each(function () {
+          dataRow.push($(this).text());
+        });
+      order_id = dataRow[0];
+      console.log(dataRow);
+    });
+
+    $(document).on("click", "#viewBtn", function () {
+      $.ajax({
+        type: "POST",
+        url: "/MerchantToOut/viewCompleteOrder",
+        data: { order_id: order_id },
+        dataType: "json",
+        success: function (result) {
+          if (result.msg === "success") {
+            let order = result.data;
+
+            $("#od_order_code").text(order.order_code);
+            $("#od_customer").text(order.customer);
+            $("#mo_rider_code").text(order.rider_code);
+            $("#od_rider").text(order.rider);
+            $("#od_distance").text(order.distance);
+            $("#od_del_fee").text("₱" + order.del_fee);
+            $("#od_total").text("₱" + order.total);
+
+            $("#orderItemsTableBody").empty();
+
+            order.orders.forEach((item) => {
+              $("#orderItemsTableBody").append(`
+                  <tr>
+                      <td>${item.product_name}</td>
+                      <td>${item.order_category}</td>
+                      <td>${item.quantity}</td>
+                      <td>${"₱" + item.product_price}</td>
+                      <td><img src="data:image/jpg;base64,${
+                        item.product_image
+                      }" width="50"></td>
+                  </tr>
+              `);
+            });
+
+            $("#viewOrderModal").modal("show");
+          } else {
+            toastr.error("Error fetching order data", "Error");
+          }
+        },
+        error: function (err) {
+          toastr.error(
+            "An error occurred while fetching order details",
+            "Error"
+          );
+        },
+      });
+    });
+
+    $(document).on("click", "#riderOutBtn", function () {
+      let id = order_id;
+      var message = "";
+
+      if (!id) {
+        message += "Order ID is required";
+      }
+
+      if (message !== "") {
+        toastr.error(`Please fill up ${message}`, "Required");
+      } else {
+        Swal.fire({
+          title: "Are you sure?",
+          text: "Do you want to mark this order as 'Rider Out'?",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#3085d6",
+          cancelButtonColor: "#d33",
+          confirmButtonText: "Yes, confirm it!",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            $.ajax({
+              type: "PUT",
+              url: "/MerchantToOut/riderOut",
+              data: { order_id: id },
+              success: function (result) {
+                if (result.msg === "success") {
+                  Swal.fire(
+                    "Success!",
+                    "Assigned Successfully",
+                    "success"
+                  ).then(() => {
+                    window.location.reload();
+                  });
+                } else {
+                  Swal.fire("Warning!", "Data already exists!", "warning");
+                }
+              },
+              error: function (err) {
+                Swal.fire(
+                  "Error!",
+                  "An error occurred while processing.",
+                  "error"
+                );
+              },
+            });
+          }
+        });
+      }
+    });
+
+    $(document).on("change", "#edititemimage", function (e) {
+      const input = document.getElementById("edititemimage");
+      const file = input.files[0];
+
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onloadend = function () {
+        const preview = document.getElementById("viewUserImagePreview");
+        preview.src = reader.result;
+      };
+      imageUploadedOld();
+    });
+
+    function imageUploadedOld() {
+      const input = document.getElementById("edititemimage");
+      const file = input.files[0];
+
+      var reader = new FileReader();
+
+      reader.onload = function (e) {
+        const img = new Image();
+        img.src = e.target.result;
+
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          const targetWidth = 250;
+          const targetHeight = 250;
+          canvas.width = targetWidth;
+          canvas.height = targetHeight;
+          ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+          base64String = canvas
+            .toDataURL()
+            .replace("data:image/png;base64,", "");
+
+          imageBase64Stringsep = base64String;
+        };
+      };
+      reader.readAsDataURL(file);
+    }
+
+    $(document).on("change", "#additemimage", function (e) {
+      const input = document.getElementById("additemimage");
+      const file = input.files[0];
+
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onloadend = function () {
+        const preview = document.getElementById("userImagePreview");
+        preview.src = reader.result;
+      };
+      imageUploadedAdd();
+    });
+
+    function imageUploadedAdd() {
+      const input = document.getElementById("additemimage");
+      const file = input.files[0];
+
+      var reader = new FileReader();
+
+      reader.onload = function (e) {
+        const img = new Image();
+        img.src = e.target.result;
+
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          const targetWidth = 250;
+          const targetHeight = 250;
+          canvas.width = targetWidth;
+          canvas.height = targetHeight;
+          ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+          base64String = canvas
+            .toDataURL()
+            .replace("data:image/png;base64,", "");
+
+          imageBase64Stringsep = base64String;
+        };
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+</script>

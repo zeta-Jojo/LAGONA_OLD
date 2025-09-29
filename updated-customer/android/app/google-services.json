@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "738450567191",
+    "project_id": "lagona-express-d53bd",
+    "storage_bucket": "lagona-express-d53bd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:738450567191:android:21b24fae6ab317ef492c52",
+        "android_client_info": {
+          "package_name": "com.example.lagona_customer_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBvC-wJ2ah_l8wo9GwViPdNUD3kS7SmQjI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:738450567191:android:7f2619a331df0ed7492c52",
+        "android_client_info": {
+          "package_name": "com.example.lagona_merchant_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBvC-wJ2ah_l8wo9GwViPdNUD3kS7SmQjI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

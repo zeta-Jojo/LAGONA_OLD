@@ -1,0 +1,2 @@
+C:/Projects/Lagona_Express/rider_app/android/app/.cxx/RelWithDebInfo/m6i523i6/x86/CMakeFiles/edit_cache.dir
+C:/Projects/Lagona_Express/rider_app/android/app/.cxx/RelWithDebInfo/m6i523i6/x86/CMakeFiles/rebuild_cache.dir

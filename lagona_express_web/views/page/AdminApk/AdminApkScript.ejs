@@ -1,0 +1,269 @@
+<script>
+    let apk_id = "";
+    $(document).ready(function () {
+        LoadTable();
+        const toggle = $("#registrationToggle");
+        const label = $("label[for='registrationToggle']");
+
+        // Load initial status
+        fetchDbStatus();
+
+        // Toggle change listener
+        toggle.on("change", function () {
+            const newStatus = $(this).is(":checked") ? 1 : 0;
+            updateDbStatus(newStatus);
+        });
+
+        // GET current status
+        function fetchDbStatus() {
+            $.ajax({
+                url: "/AdminApk/dbstatus", // Adjust this route as needed
+                method: "GET",
+                success: function (response) {
+                    if (response && response.data && response.data.length > 0) {
+                        const status = response.data[0].tst_status;
+                        toggle.prop("checked", status == 1);
+                        label.text(status == 1 ? "Production Mode" : "Staging Mode");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Failed to fetch DB status:", error);
+                },
+            });
+        }
+
+        // PUT new status
+        function updateDbStatus(status) {
+            $.ajax({
+                url: "/AdminApk/editstatus",
+                method: "PUT",
+                contentType: "application/json",
+                data: JSON.stringify({ status }),
+                success: function () {
+                    label.text(status == 1 ? "Production Mode" : "Staging Mode");
+                    toastr.success("Database mode updated successfully.");
+                },
+                error: function () {
+                    toastr.error("Failed to update DB mode.");
+                },
+            });
+        }
+
+        function LoadTable() {
+            $("#dataTableApk").DataTable({
+                destroy: true,
+                processing: true,
+                serverSide: true,
+                paging: false,
+                searching: false,
+                info: false,
+                scrollY: 600,
+                scrollCollapse: true,
+                serverMethod: "GET",
+                ajax: {
+                    url: "/AdminApk/load",
+                    dataSrc: (json) => {
+                        var finalData = [];
+                        var data = json.data;
+
+                        console.log(data);
+
+                        $.each(data, (key, item) => {
+                            var action = `
+                                <button id="editBtn" class="lagona_class-btn btn" name="editBtn" data-bs-toggle="modal" data-bs-target="#editBusinessHubModal">
+                                <i class="fas fa-fw fa-pen"></i>
+                                </button>
+                            `;
+
+                            finalData.push({
+                                apk_id: item.apk_id,
+                                apk_name: item.apk_name,
+                                apk_type: item.apk_type,
+                                apk_link: item.apk_link,
+                                apk_format_update_date: item.apk_format_update_date,
+                                action: action,
+                            });
+                        });
+
+                        return finalData;
+                    },
+                },
+                columns: [
+                    { data: "apk_id" },
+                    { data: "apk_name" },
+                    { data: "apk_type" },
+                    { data: "apk_link" },
+                    { data: "apk_format_update_date" },
+                    { data: "action" },
+                ],
+                createdRow: function (row, data, dataIndex) {
+
+                    $("td", row).each(function () {
+                        this.style.textAlign = "center";
+                        this.style.verticalAlign = "middle";
+                        this.style.fontSize = "14px";
+                    });
+                },
+                initComplete: function () {
+                    $("#dataTableStrandsType thead th").css({
+                        "font-size": "14px",
+                        "font-weight": "bold",
+                        "text-align": "center",
+                    });
+                },
+            });
+        }
+
+        $("#dataTableApk tbody").on("click", "tr", function () {
+            var dataRow = [];
+            $(this)
+                .closest("tr")
+                .find("td")
+                .each(function () {
+                    dataRow.push($(this).text());
+                });
+            apk_id = dataRow[0];
+            console.log(dataRow);
+        });
+
+        $(document).on("click", "#editBtn", function () {
+            $.ajax({
+                type: "POST",
+                url: "/AdminApk/getapk",
+                data: {
+                    apk_id: apk_id,
+                },
+                success: function (result) {
+                    if (result.msg === "success") {
+                        const existingData = result.data;
+
+                        $.each(existingData, (key, item) => {
+                            $("#editApkName").val(item.apk_name);
+                            $("#editApkType").val(item.apk_type);
+                            $("#editApkLink").val(item.apk_link);
+                        });
+                    } else {
+                        toastr.error("Error fetching employee data", "Error");
+                    }
+                },
+                error: function (err) {
+                    toastr.error(
+                        "An error occurred while fetching employee data",
+                        "Error"
+                    );
+                },
+            });
+        });
+
+        $(document).on("click", "#saveEditApkBtn", function () {
+            let id = apk_id;
+            let apk_name = $("#editApkName").val();
+            let apk_type = $("#editApkType").val();
+            let apk_link = $("#editApkLink").val();
+            var message = "";
+
+            if (apk_name === "") {
+                message += "Apk Name is required. ";
+            }
+
+            if (apk_type === "") {
+                message += "Apk Type is required. ";
+            }
+
+            if (apk_link === "") {
+                message += "Apk Link is required. ";
+            }
+
+            if (message !== "") {
+                toastr.error(`Please fill up ${message}`, "Required");
+            } else {
+                $.ajax({
+                    type: "PUT",
+                    url: "/AdminApk/edit",
+                    data: {
+                        apk_id: id,
+                        apk_name: apk_name,
+                        apk_type: apk_type,
+                        apk_link: apk_link,
+
+                    },
+                    success: function (result) {
+                        if (result.msg == "success") {
+                            toastr.success("Saved Successfully", "Success");
+                            setTimeout(function () {
+                                window.location.reload();
+                            }, 500);
+                        } else {
+                            toastr.warning("Data already exists!", "Warning");
+                        }
+                    },
+                    error: function (err) {
+                        toastr.warning("Data already exists!", "Warning");
+                    },
+                });
+            }
+        });
+
+        $("#searchTopUpHistory").on("input", function () {
+            var query = $(this).val().toLowerCase();
+            $("#topUpHistoryBody tr").each(function () {
+                var referenceCode = $(this).find("td:eq(0)").text().toLowerCase();
+                var amount = $(this).find("td:eq(1)").text().toLowerCase();
+
+                if (referenceCode.includes(query) || amount.includes(query)) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+        });
+
+        function searchTable() {
+            var input, filter, found, table, tr, td, i, j;
+            input = document.getElementById("myInput");
+            filter = input.value.toUpperCase();
+            table = document.getElementById("dataTableStudents");
+            tr = table.getElementsByTagName("tr");
+            for (i = 0; i < tr.length; i++) {
+                td = tr[i].getElementsByTagName("td");
+                for (j = 0; j < td.length; j++) {
+                    if (td[j].innerHTML.toUpperCase().indexOf(filter) > -1) {
+                        found = true;
+                    }
+                }
+                if (found) {
+                    tr[i].style.display = "";
+                    found = false;
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+
+        $(".toggle-password").on("click", function () {
+            const passwordField = $("#addpassword");
+            const eyeIcon = $("#eyeIcon");
+            const fieldType =
+                passwordField.attr("type") === "password" ? "text" : "password";
+            passwordField.attr("type", fieldType);
+            if (fieldType === "password") {
+                eyeIcon.removeClass("bx-show").addClass("bx-hide");
+            } else {
+                eyeIcon.removeClass("bx-hide").addClass("bx-show");
+            }
+        });
+
+        $(".toggle-password").on("click", function () {
+            const passwordField = $("#editPassword");
+            const eyeIcon = $("#eyeIconEdit");
+            const fieldType =
+                passwordField.attr("type") === "password" ? "text" : "password";
+            passwordField.attr("type", fieldType);
+            if (fieldType === "password") {
+                eyeIcon.removeClass("bx-show").addClass("bx-hide");
+            } else {
+                eyeIcon.removeClass("bx-hide").addClass("bx-show");
+            }
+        });
+    });
+</script>

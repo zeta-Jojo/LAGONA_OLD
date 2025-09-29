@@ -1,0 +1,387 @@
+<script>
+    let base64StringQr = "";
+    let base64StringLogo = "";
+    let merchant_id = "";
+    $(document).ready(function () {
+        let merchantLat = 0;
+        let merchantLng = 0;
+
+        $(document).ready(function () {
+            LoadMerchantProfile();
+        });
+
+        function LoadMerchantProfile() {
+            $.ajax({
+                type: "GET",
+                url: "/MerchantProfile/load",
+                success: function (result) {
+                    if (result.msg === "success") {
+                        const existingData = result.data;
+                        $.each(existingData, (key, item) => {
+                            $("#ownerName").text(item.merchant_fullname);
+                            $("#merchName").text(item.business_name);
+                            $("#branchName").text(item.business_branch);
+                            $("#merchPhone").text(item.mobile);
+                            $("#merchEmail").text(item.email);
+                            $("#merchAddress").text(item.merchant_address);
+                            $("#merchRider").text(item.rider_full_name);
+                            $("#merchCode").text(item.merchant_code);
+                            $("#riderCode").text(item.rider_code);
+                            $("#merchantQrCodeImage").attr("src", "data:image/jpg;base64," + item.payment_qr_code);
+                            $("#merchantLogoImage").attr("src", "data:image/jpg;base64," + item.logo);
+
+                            merchantLat = parseFloat(item.latitude) || 13.41;
+                            merchantLng = parseFloat(item.longitude) || 122.56;
+
+                            initMap();
+                        });
+                    } else {
+                        toastr.error("Error fetching merchant data", "Error");
+                    }
+                },
+                error: function () {
+                    toastr.error("An error occurred while fetching merchant data", "Error");
+                },
+            });
+        }
+
+        async function initMap() {
+            const mapElement = document.getElementById("merchantPin");
+            if (!mapElement) {
+                console.error("Map container not found!");
+                return;
+            }
+
+            const map = new google.maps.Map(mapElement, {
+                center: { lat: merchantLat, lng: merchantLng },
+                zoom: 12,
+            });
+
+            if (merchantLat && merchantLng) {
+                const logoUrl = document.getElementById("merchantLogoImage")?.src;
+                if (logoUrl) {
+                    try {
+                        const iconUrl = await createCircularIcon(logoUrl);
+                        if (iconUrl) {
+                            const marker = new google.maps.Marker({
+                                position: { lat: merchantLat, lng: merchantLng },
+                                map,
+                                icon: {
+                                    url: iconUrl,
+                                    scaledSize: new google.maps.Size(50, 50),
+                                },
+                                title: "Merchant Location",
+                            });
+
+                            const infoWindow = new google.maps.InfoWindow({
+                                content: "Merchant Location",
+                            });
+
+                            marker.addListener("click", () => {
+                                infoWindow.open(map, marker);
+                            });
+                        }
+                    } catch (error) {
+                        console.error("Error creating icon:", error);
+                    }
+                }
+            }
+        }
+
+        async function createCircularIcon(imageUrl) {
+            return new Promise((resolve, reject) => {
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
+                const size = 50;
+                canvas.width = size;
+                canvas.height = size;
+
+                const img = new Image();
+                img.crossOrigin = "anonymous";
+                img.src = imageUrl;
+
+                img.onload = () => {
+                    ctx.beginPath();
+                    ctx.arc(size / 2, size / 2, size / 2, 0, 2 * Math.PI);
+                    ctx.closePath();
+                    ctx.clip();
+                    ctx.drawImage(img, 0, 0, size, size);
+                    resolve(canvas.toDataURL());
+                };
+
+                img.onerror = (err) => reject(err);
+            });
+        }
+
+
+        $(document).on("click", "#editMerchantBtn", function () {
+            let buisnessName = $("#editbusinessname").val();
+            let merchantType = $("#editmerchtype").val();
+            let buisnessBranch = $("#editbranch").val();
+            let buisnessOwner = $("#editowner").val();
+            let buisnessAddress = $("#editmerchaddress").val();
+            let buisnessLatitude = $("#editlatitude").val();
+            let buisnessLongitude = $("#editlongitude").val();
+            let buisnessPhone = $("#editcpnumber").val();
+            let buisnessEmail = $("#editemail").val();
+            let buisnessUsername = $("#editusername").val();
+            let buisnessPassword = $("#editpassword").val();
+            let businessQrCode = base64StringQr;
+            let businessLogo = base64StringLogo;
+
+            var message = "";
+
+
+            if (buisnessName === "") {
+                message += "Buisness Name is required ";
+            }
+
+            if (merchantType === "") {
+                message += "Merchant Type is required ";
+            }
+
+            if (buisnessBranch === "") {
+                message += "Buisness Branch is required ";
+            }
+
+            if (buisnessOwner === "") {
+                message += "Buisness Owner is required ";
+            }
+
+            if (buisnessAddress === "") {
+                message += "Buisness Address is required ";
+            }
+
+            if (buisnessLatitude === "") {
+                message += "Buisness Latitude is required ";
+            }
+
+            if (buisnessLongitude === "") {
+                message += "Buisness Longitude is required ";
+            }
+
+            if (buisnessPhone === "") {
+                message += "Buisness Phone is required ";
+            }
+
+            if (buisnessEmail === "") {
+                message += "Buisness Email is required ";
+            }
+
+
+            if (buisnessUsername === "") {
+                message += "Buisness Username is required ";
+            }
+
+
+            if (buisnessPassword === "") {
+                message += "Buisness Password is required ";
+            }
+
+
+            if (message !== "") {
+                toastr.error(`Please fill up ${message}`, "Required");
+            } else {
+                $.ajax({
+                    type: "PUT",
+                    url: "/MerchantProfile/edit",
+                    data: {
+                        buisnessName: buisnessName,
+                        merchantType: merchantType,
+                        buisnessBranch: buisnessBranch,
+                        buisnessOwner: buisnessOwner,
+                        buisnessAddress: buisnessAddress,
+                        buisnessLatitude: buisnessLatitude,
+                        buisnessLongitude: buisnessLongitude,
+                        buisnessPhone: buisnessPhone,
+                        buisnessEmail: buisnessEmail,
+                        buisnessUsername: buisnessUsername,
+                        buisnessPassword: buisnessPassword,
+                        businessLogo: businessLogo,
+                        base64StringQr: base64StringQr,
+
+                    },
+                    success: function (result) {
+                        if (result.msg == "success") {
+                            toastr.success("Saved Successfully", "Success");
+                            setTimeout(function () {
+                                window.location.reload();
+                            }, 1000);
+                        } else {
+                            toastr.warning("If You have a changes please consider to chaneg yor Username and Password for sercurity purposes", "Warning");
+                        }
+                    },
+                    error: function (err) {
+                        toastr.warning("Data already exists!", "Warning");
+                    },
+                });
+            }
+        });
+
+
+        $(document).on("click", "#editBtn", function () {
+            $.ajax({
+                type: "GET",
+                url: "/MerchantProfile/getmerchant",
+                success: function (result) {
+                    if (result.msg === "success") {
+                        const existingData = result.data;
+
+                        $.each(existingData, (key, item) => {
+                            $("#editowner").val(item.merchant_fullname);
+                            $("#editbusinessname").val(item.business_name);
+                            $("#editbranch").val(item.business_branch);
+                            $("#editbranch").val(item.business_branch);
+                            $("#editmerchaddress").val(item.merchant_address);
+                            $("#merchantType").val(item.merchant_type);
+                            $("#editlatitude").val(item.latitude);
+                            $("#editlongitude").val(item.longitude);
+                            $("#editcpnumber").val(item.mobile);
+                            $("#editemail").val(item.email);
+                            $("#editusername").val(item.username);
+                            $("#editpassword").val(item.password);
+                            $("#LogoPreview").attr(
+                                "src",
+                                "data:image/jpg;base64," + item.logo
+                            );
+                            base64StringLogo = item.logo;
+                            $("#QrCodePreview").attr(
+                                "src",
+                                "data:image/jpg;base64," + item.payment_qr_code
+                            );
+                            base64StringQr = item.payment_qr_code;
+                        });
+                    } else {
+                        toastr.error("Error fetching employee data", "Error");
+                    }
+                },
+                error: function (err) {
+                    toastr.error(
+                        "An error occurred while fetching employee data",
+                        "Error"
+                    );
+                },
+            });
+        });
+
+
+
+        function searchTable() {
+            var input, filter, found, table, tr, td, i, j;
+            input = document.getElementById("myInput");
+            filter = input.value.toUpperCase();
+            table = document.getElementById("dataTableStudents");
+            tr = table.getElementsByTagName("tr");
+            for (i = 0; i < tr.length; i++) {
+                td = tr[i].getElementsByTagName("td");
+                for (j = 0; j < td.length; j++) {
+                    if (td[j].innerHTML.toUpperCase().indexOf(filter) > -1) {
+                        found = true;
+                    }
+                }
+                if (found) {
+                    tr[i].style.display = "";
+                    found = false;
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+
+
+        $(".toggle-password").on("click", function () {
+            const passwordField = $("#editpassword");
+            const eyeIcon = $("#eyeIconEdit");
+
+            const fieldType =
+                passwordField.attr("type") === "password" ? "text" : "password";
+            passwordField.attr("type", fieldType);
+
+            eyeIcon.toggleClass("fa-eye fa-eye-slash");
+        });
+
+        $(document).on("change", "#editlogo", function (e) {
+            const input = document.getElementById("editlogo");
+            const file = input.files[0];
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onloadend = function () {
+                const preview = document.getElementById("LogoPreview");
+                preview.src = reader.result;
+            };
+            imageUploadedLogo();
+        });
+
+        function imageUploadedLogo() {
+            const input = document.getElementById("editlogo");
+            const file = input.files[0];
+
+            var reader = new FileReader();
+
+            reader.onload = function (e) {
+                const img = new Image();
+                img.src = e.target.result;
+
+                img.onload = function () {
+                    const canvas = document.createElement("canvas");
+                    const ctx = canvas.getContext("2d");
+                    const targetWidth = 250;
+                    const targetHeight = 250;
+                    canvas.width = targetWidth;
+                    canvas.height = targetHeight;
+                    ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+                    base64StringLogo = canvas
+                        .toDataURL()
+                        .replace("data:image/png;base64,", "");
+
+                    imageBase64Stringsep = base64StringLogo;
+                };
+
+            };
+            reader.readAsDataURL(file);
+        }
+
+        $(document).on("change", "#editqrcode", function (e) {
+            const input = document.getElementById("editqrcode");
+            const file = input.files[0];
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onloadend = function () {
+                const preview = document.getElementById("QrCodePreview");
+                preview.src = reader.result;
+            };
+            imageUploadedQrCode();
+        });
+
+        function imageUploadedQrCode() {
+            const input = document.getElementById("editqrcode");
+            const file = input.files[0];
+
+            var reader = new FileReader();
+
+            reader.onload = function (e) {
+                const img = new Image();
+                img.src = e.target.result;
+
+                img.onload = function () {
+                    const canvas = document.createElement("canvas");
+                    const ctx = canvas.getContext("2d");
+                    const targetWidth = 250;
+                    const targetHeight = 250;
+                    canvas.width = targetWidth;
+                    canvas.height = targetHeight;
+                    ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+                    base64StringQr = canvas
+                        .toDataURL()
+                        .replace("data:image/png;base64,", "");
+
+                    imageBase64Stringsep = base64StringQr;
+                };
+
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+</script>

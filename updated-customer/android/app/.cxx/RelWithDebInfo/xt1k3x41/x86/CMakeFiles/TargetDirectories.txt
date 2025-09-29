@@ -1,0 +1,2 @@
+C:/Projects/Lagona_Express/customer_app/android/app/.cxx/RelWithDebInfo/xt1k3x41/x86/CMakeFiles/edit_cache.dir
+C:/Projects/Lagona_Express/customer_app/android/app/.cxx/RelWithDebInfo/xt1k3x41/x86/CMakeFiles/rebuild_cache.dir

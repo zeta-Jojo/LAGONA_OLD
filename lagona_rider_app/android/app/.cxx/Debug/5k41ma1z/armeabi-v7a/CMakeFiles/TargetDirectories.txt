@@ -1,0 +1,2 @@
+C:/Projects/Lagona_Express/rider_app/android/app/.cxx/Debug/5k41ma1z/armeabi-v7a/CMakeFiles/edit_cache.dir
+C:/Projects/Lagona_Express/rider_app/android/app/.cxx/Debug/5k41ma1z/armeabi-v7a/CMakeFiles/rebuild_cache.dir

@@ -1,0 +1,2 @@
+C:/Users/Tristan/Desktop/Programming Projects/lagona_customer_app/android/app/.cxx/RelWithDebInfo/81t1w6j2/x86_64/CMakeFiles/edit_cache.dir
+C:/Users/Tristan/Desktop/Programming Projects/lagona_customer_app/android/app/.cxx/RelWithDebInfo/81t1w6j2/x86_64/CMakeFiles/rebuild_cache.dir
